@@ -23,7 +23,7 @@ This method was supposed to provide Payment Link to bring customer to Jamm appli
 Ruby SDK 1.4.0 start to provide such functionality through `Jamm::Payment.on_session` method.
 
 If you are creating Payment Link for new customer, you should have `buyer` object attached.
-The behavior is exactly the same with `Jamm::Payment.on_session`, just swap the method call.
+The input structure is exactly the same, just swap the method call.
 
 ```ruby
 # DEPRECATING
@@ -76,7 +76,7 @@ Jamm::Payment.on_session(               👈️👈️👈️
 ```
 
 If you are creating Payment Link for the existing customer, you should have `customer` object attached.
-The behavior is exactly the same with `Jamm::Payment.on_session`, just swap the method call.
+The input structure is exactly the same, just swap the method call.
 
 ```ruby
 # DEPRECATING
