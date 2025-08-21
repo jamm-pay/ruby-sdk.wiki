@@ -6,7 +6,7 @@ We are deprecating some methods from older versions.
 You will see deprecation warning when those methods are called, and we will remove them entirely from our backend in future versions.
 Once it's removed from our backend, you will see all method call will return HTTP error.
 
-Please follow our migration guide to transition to our latest methods.
+Please follow our migration guide in below to transition to our latest methods.
 
 ### Deprecating Methods
 
@@ -19,10 +19,11 @@ Please follow our migration guide to transition to our latest methods.
 
 #### Jamm::Charge::create_with_redirect
 
-This method was supposed to provide Payment Link to bring customer to Jamm application to confirm their payment.
+This method was supposed to provide Payment Link to bring customer to Jamm application to confirm and approve their payment.
 Ruby SDK 1.4.0 start to provide such functionality through `Jamm::Payment.on_session` method.
 
-If your code is attaching `buyer` property, switch to call `Jamm::Payment.on_session`.
+If you are creating Payment Link for new customer, you should have `buyer` object attached.
+The behavior is exactly the same with `Jamm::Payment.on_session`, just swap the method call.
 
 ```ruby
 # DEPRECATING
@@ -74,7 +75,8 @@ Jamm::Payment.on_session(               👈️👈️👈️
 )
 ```
 
-If your code is attaching the existing `customer` ID, switch to call `Jamm::Payment.on_session`.
+If you are creating Payment Link for the existing customer, you should have `customer` object attached.
+The behavior is exactly the same with `Jamm::Payment.on_session`, just swap the method call.
 
 ```ruby
 # DEPRECATING
@@ -109,6 +111,7 @@ Jamm::Payment.on_session(               👈️👈️👈️
 #### Jamm::Charge::create_without_redirect
 
 This method was supposed to immediately withdraw money from the existing customer's bank account.
+
 Ruby SDK 1.4.0 start to provide such functionality through `Jamm::Payment.off_session` method.
 
 ```ruby
