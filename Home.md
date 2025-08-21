@@ -1,1 +1,158 @@
-Welcome to the ruby-sdk wiki!
+# Breaking Changes
+
+## 1.4.0
+
+We are deprecating some methods from older versions.
+You will see deprecation warning when those methods are called, and we will remove them entirely from our backend in future versions.
+Once it's removed from our backend, you will see all method call will return HTTP error.
+
+Please follow our migration guide to transition to our latest methods.
+
+### Deprecating Methods
+
+- Jamm::Charge::create_with_redirect
+- Jamm::Charge::create_without_redirect
+- Jamm::Charge::get
+- Jamm::Charge::list
+
+### Migration Guide
+
+#### Jamm::Charge::create_with_redirect
+
+This method was supposed to provide Payment Link to bring customer to Jamm application to confirm their payment.
+Ruby SDK 1.4.0 start to provide such functionality through `Jamm::Payment.on_session` method.
+
+If your code is attaching `buyer` property, switch to call `Jamm::Payment.on_session`.
+
+```ruby
+# DEPRECATING
+Jamm::Charge.create_with_redirect(
+    buyer: Jamm::OpenAPI::Buyer.new(
+        email: 'foo@example.com',
+        name: 'Yamada Taro',
+        force_kyc: true,
+        katakana_last_name: 'ヤマダ',
+        katakana_first_name: 'タロウ',
+        address: 'Tokyo, Minato-ku 1-2-3',
+        birth_date: '2000-01-23',
+        gender: 'male',
+        metadata: {}
+    ),
+    charge: Jamm::OpenAPI::InitialCharge.new(
+        price: 1000,
+        description: 'Test payment',
+        metadata: {},
+    ),
+    redirect: Jamm::OpenAPI::URL.new(
+        success_url: 'https://jamm-pay.jp/success',
+        failure_url: 'https://jamm-pay.jp/fail'
+    )
+)
+
+# NEW
+Jamm::Payment.on_session(               👈️👈️👈️
+    buyer: Jamm::OpenAPI::Buyer.new(
+        email: 'foo@example.com',
+        name: 'Yamada Taro',
+        force_kyc: true,
+        katakana_last_name: 'ヤマダ',
+        katakana_first_name: 'タロウ',
+        address: 'Tokyo, Minato-ku 1-2-3',
+        birth_date: '2000-01-23',
+        gender: 'male',
+        metadata: {}
+    ),
+    charge: Jamm::OpenAPI::InitialCharge.new(
+        price: 1000,
+        description: 'Test payment',
+        metadata: {},
+    ),
+    redirect: Jamm::OpenAPI::URL.new(
+        success_url: 'https://jamm-pay.jp/success',
+        failure_url: 'https://jamm-pay.jp/fail'
+    )
+)
+```
+
+If your code is attaching the existing `customer` ID, switch to call `Jamm::Payment.on_session`.
+
+```ruby
+# DEPRECATING
+Jamm::Charge.create_with_redirect(
+    customer: 'cus-12345',
+    charge: Jamm::OpenAPI::InitialCharge.new(
+        price: 1000,
+        description: 'Test payment',
+        metadata: {},
+    ),
+    redirect: Jamm::OpenAPI::URL.new(
+        success_url: 'https://jamm-pay.jp/success',
+        failure_url: 'https://jamm-pay.jp/fail'
+    )
+)
+
+# NEW
+Jamm::Payment.on_session(               👈️👈️👈️
+    customer: 'cus-12345',
+    charge: Jamm::OpenAPI::InitialCharge.new(
+        price: 1000,
+        description: 'Test payment',
+        metadata: {},
+    ),
+    redirect: Jamm::OpenAPI::URL.new(
+        success_url: 'https://jamm-pay.jp/success',
+        failure_url: 'https://jamm-pay.jp/fail'
+    )
+)
+```
+
+#### Jamm::Charge::create_without_redirect
+
+This method was supposed to immediately withdraw money from the existing customer's bank account.
+Ruby SDK 1.4.0 start to provide such functionality through `Jamm::Payment.off_session` method.
+
+```ruby
+# DEPRECATING
+Jamm::Charge.create_without_redirect(
+    customer: 'cus-12345',
+    charge: Jamm::OpenAPI::InitialCharge.new(
+        price: 1000,
+        description: 'Test payment',
+        metadata: {},
+    )
+)
+
+# NEW
+Jamm::Payment.off_session(               👈️👈️👈️
+    customer: 'cus-12345',
+    charge: Jamm::OpenAPI::InitialCharge.new(
+        price: 1000,
+        description: 'Test payment',
+        metadata: {},
+    )
+)
+```
+
+#### Jamm::Charge::get
+
+```ruby
+# DEPRECATING
+Jamm::Charge.get('chg-12345')
+
+# NEW
+Jamm::Payment.get('chg-12345')           👈️👈️👈️
+```
+
+#### Jamm::Charge::list
+
+```ruby
+# DEPRECATING
+Jamm::Charge.list(
+  customer: 'cus-12345',
+)
+
+# NEW
+Jamm::Payment.list(                       👈️👈️👈️
+  customer: 'cus-12345',
+)
+```
