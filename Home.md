@@ -4,7 +4,7 @@
 
 We are deprecating some methods from older versions.
 You will see deprecation warning when those methods are called, and we will remove them entirely from our backend in future versions.
-Once it's removed from our backend, you will see all method call will return HTTP error.
+Once it's removed from our backend, all method calls will return HTTP error.
 
 Please follow our migration guide in below to transition to our latest methods.
 
