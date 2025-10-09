@@ -5,6 +5,7 @@
 Redirect links are now optional. If a redirect link is provided, the user will be redirected, otherwise they will remain on the same page.
 
 ```ruby
+# On Session Payment with redirect object.
 Jamm::Payment.on_session(
     buyer: Jamm::OpenAPI::Buyer.new(
         email: 'foo@example.com',
@@ -25,6 +26,26 @@ Jamm::Payment.on_session(
     redirect: Jamm::OpenAPI::URL.new(               👈️👈️👈️
         success_url: 'https://jamm-pay.jp/success',
         failure_url: 'https://jamm-pay.jp/fail'
+    )
+)
+
+# On Session Payment without redirect object.
+Jamm::Payment.on_session(
+    buyer: Jamm::OpenAPI::Buyer.new(
+        email: 'foo@example.com',
+        name: 'Yamada Taro',
+        force_kyc: true,
+        katakana_last_name: 'ヤマダ',
+        katakana_first_name: 'タロウ',
+        address: 'Tokyo, Minato-ku 1-2-3',
+        birth_date: '2000-01-23',
+        gender: 'male',
+        metadata: {}
+    ),
+    charge: Jamm::OpenAPI::InitialCharge.new(
+        price: 1000,
+        description: 'Test payment',
+        metadata: {},
     )
 )
 ```
