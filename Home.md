@@ -1,4 +1,4 @@
-# Breaking Changes
+# Minor Changes
 
 ## Version 1.5.0
 
