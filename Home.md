@@ -6,6 +6,8 @@ We are deprecating some methods from older versions.
 You will see deprecation warning when those methods are called, and we will remove them entirely from our backend in future versions.
 Once it's removed from our backend, all method calls will return HTTP error.
 
+Moreover, redirect links are now optional. If a redirect link is provided, the user will be redirected, otherwise they will remain on the same page.
+
 Please follow our migration guide in below to transition to our latest methods.
 
 ### Deprecating Methods
