@@ -23,7 +23,8 @@ Jamm::Payment.on_session(
         description: 'Test payment',
         metadata: {},
     ),
-    # Only set this object when merchant wants to redirect user back after completing payment approval.
+    # Only set this object when merchant wants to redirect
+    # user back after completing payment approval.
     redirect: Jamm::OpenAPI::URL.new(               👈️👈️👈️
         success_url: 'https://jamm-pay.jp/success',
         failure_url: 'https://jamm-pay.jp/fail'
@@ -48,7 +49,8 @@ Jamm::Payment.on_session(
         description: 'Test payment',
         metadata: {},
     ),
-    # Omit redirect object when merchant does not need to bring user back after payment approval.
+    # Omit redirect object when merchant does not need to
+    # bring user back to website after payment approval.
 )
 ```
 
