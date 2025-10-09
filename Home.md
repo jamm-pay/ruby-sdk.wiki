@@ -4,7 +4,7 @@
 
 Redirect links are now optional. If a redirect link is provided, the user will be redirected, otherwise they will remain on the same page.
 
-```
+```ruby
 Jamm::Payment.on_session(
     buyer: Jamm::OpenAPI::Buyer.new(
         email: 'foo@example.com',
