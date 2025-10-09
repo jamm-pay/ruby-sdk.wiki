@@ -2,6 +2,8 @@
 
 ## Minor Changes
 
+### Optional Redirect Links
+
 Redirect links are now optional. If a redirect link is provided, the user will be redirected, otherwise they will remain on the same page.
 
 ```ruby
