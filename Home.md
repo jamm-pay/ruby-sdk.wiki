@@ -53,3 +53,7 @@ Jamm::Payment.on_session(
     # bring user back to website after payment approval.
 )
 ```
+
+## Older Releases
+
+Please refer to our [CHANGELOG](https://github.com/jamm-pay/ruby-sdk/wiki/CHANGELOG).
