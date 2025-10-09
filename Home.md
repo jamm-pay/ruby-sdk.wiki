@@ -1,5 +1,11 @@
 # Version 1.5.0
 
+## New Features
+
+Added a new field to the `Jamm::Customer.get` response that indicates whether a payment link associated with this customer has been clicked or initialized.
+
+Please check [Customer](https://github.com/jamm-pay/ruby-sdk/blob/main/lib/jamm/api/models/v1_customer.rb#L36-L47) object for more information.
+
 ## Minor Changes
 
 ### Optional Redirect Links
