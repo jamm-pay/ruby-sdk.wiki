@@ -11,6 +11,9 @@ Jamm::Customer.update('cus-12345', {
 })
 ```
 
+Please check out detailed parameters you can set in `Jamm::Customer.update` method:<br>
+https://github.com/jamm-pay/ruby-sdk/blob/main/lib/jamm/api/models/customer_service_update_customer_body.rb#L41-L54
+
 # Version 1.5.0
 
 ## New Features
