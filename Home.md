@@ -1,3 +1,16 @@
+# Version 1.6.0
+
+## Improvements
+
+`customer.update()` methods now supports updating customer (buyer) email and phone number.
+
+```ruby
+Jamm::Customer.update('cus-12345', {
+    email: 'new-email-address@example.com',
+    phone: '09012345678',
+})
+```
+
 # Version 1.5.0
 
 ## New Features
@@ -24,7 +37,7 @@ Jamm::Payment.on_session(
         address: 'Tokyo, Minato-ku 1-2-3',
         birth_date: '2000-01-23',
         gender: 'male',
-        metadata: {}
+        metadata: {},
     ),
     charge: Jamm::OpenAPI::InitialCharge.new(
         price: 1000,
@@ -35,7 +48,7 @@ Jamm::Payment.on_session(
     # user back after completing payment approval.
     redirect: Jamm::OpenAPI::URL.new(               👈️👈️👈️
         success_url: 'https://jamm-pay.jp/success',
-        failure_url: 'https://jamm-pay.jp/fail'
+        failure_url: 'https://jamm-pay.jp/fail',
     )
 )
 
@@ -50,7 +63,7 @@ Jamm::Payment.on_session(
         address: 'Tokyo, Minato-ku 1-2-3',
         birth_date: '2000-01-23',
         gender: 'male',
-        metadata: {}
+        metadata: {},
     ),
     charge: Jamm::OpenAPI::InitialCharge.new(
         price: 1000,
@@ -99,7 +112,7 @@ Jamm::Charge.create_with_redirect(
         address: 'Tokyo, Minato-ku 1-2-3',
         birth_date: '2000-01-23',
         gender: 'male',
-        metadata: {}
+        metadata: {},
     ),
     charge: Jamm::OpenAPI::InitialCharge.new(
         price: 1000,
@@ -123,7 +136,7 @@ Jamm::Payment.on_session(               👈️👈️👈️
         address: 'Tokyo, Minato-ku 1-2-3',
         birth_date: '2000-01-23',
         gender: 'male',
-        metadata: {}
+        metadata: {},
     ),
     charge: Jamm::OpenAPI::InitialCharge.new(
         price: 1000,
@@ -132,7 +145,7 @@ Jamm::Payment.on_session(               👈️👈️👈️
     ),
     redirect: Jamm::OpenAPI::URL.new(
         success_url: 'https://jamm-pay.jp/success',
-        failure_url: 'https://jamm-pay.jp/fail'
+        failure_url: 'https://jamm-pay.jp/fail',
     )
 )
 ```
@@ -151,7 +164,7 @@ Jamm::Charge.create_with_redirect(
     ),
     redirect: Jamm::OpenAPI::URL.new(
         success_url: 'https://jamm-pay.jp/success',
-        failure_url: 'https://jamm-pay.jp/fail'
+        failure_url: 'https://jamm-pay.jp/fail',
     )
 )
 
