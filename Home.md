@@ -2,7 +2,7 @@
 
 ## New Features
 
-Withdraw API now supports asynchronous invocation.
+On Session Payment now supports one-time payment mode.
 
 ```ruby
 Jamm::Payment.on_session(
