@@ -1,3 +1,109 @@
+# Version 2.0.0
+
+## New Features
+
+### Platform Mode
+
+The SDK now supports **Platform Mode**, allowing platformers to call the Jamm API on behalf of their merchants.
+
+Configure platform mode during initialization:
+
+```ruby
+Jamm.configure(
+    client_id: '<your client id>',
+    client_secret: '<your client secret>',
+    env: 'production',
+    platform: true,                         👈️👈️👈️
+)
+```
+
+Once configured, all API methods accept an optional `merchant:` parameter to specify which merchant to act on behalf of:
+
+```ruby
+# Payment on behalf of a merchant
+Jamm::Payment.on_session(
+    merchant: 'mer-12345',                  👈️👈️👈️
+    buyer: Jamm::OpenAPI::Buyer.new(
+        email: 'foo@example.com',
+        name: 'Yamada Taro',
+    ),
+    charge: Jamm::OpenAPI::InitialCharge.new(
+        price: 1000,
+        description: 'Test payment',
+    ),
+    redirect: Jamm::OpenAPI::URL.new(
+        success_url: 'https://jamm-pay.jp/success',
+        failure_url: 'https://jamm-pay.jp/fail',
+    )
+)
+
+# Customer management on behalf of a merchant
+Jamm::Customer.get('cus-12345', merchant: 'mer-12345')
+Jamm::Customer.create(buyer: buyer, merchant: 'mer-12345')
+Jamm::Customer.update('cus-12345', params, merchant: 'mer-12345')
+Jamm::Customer.delete('cus-12345', merchant: 'mer-12345')
+```
+
+The `merchant:` parameter is available on all modules: `Payment`, `Customer`, `Healthcheck`.
+
+### Refund Support
+
+A new `Jamm::Payment.refund` method is now available. If the same-day cancellation window has not passed, the charge is cancelled directly. Otherwise, a bank transfer refund request is created. The final result is delivered via webhook (`charge_refund`).
+
+```ruby
+request = Jamm::OpenAPI::RefundRequest.new(
+    charge: 'chg-12345',
+)
+
+Jamm::Payment.refund(request)
+
+# Platform mode
+Jamm::Payment.refund(request, merchant: 'mer-12345')
+```
+
+### Charge Status Enum
+
+A new `ChargeStatus` enum has been added with the following values:
+
+- `CHARGE_STATUS_SUCCESS`
+- `CHARGE_STATUS_FAILURE`
+- `CHARGE_STATUS_WAITING_EKYC`
+- `CHARGE_STATUS_BLOCKING`
+- `CHARGE_STATUS_CANCELLED`
+- `CHARGE_STATUS_REFUNDED`
+- `CHARGE_STATUS_PENDING`
+
+## Breaking Changes
+
+### `Jamm.configure` signature change
+
+`Jamm.configure` now accepts an optional `platform:` keyword argument. Existing calls without `platform:` will continue to work (defaults to `false`), but the SDK now sets `Jamm.mode` internally. This is not a breaking change for existing merchant integrations.
+
+### Webhook event type renamed: `CHARGE_CANCEL` → `CHARGE_REFUND`
+
+The `CHARGE_CANCEL` event type has been renamed to `CHARGE_REFUND`. If you are matching on webhook event types, update your code:
+
+```ruby
+# BEFORE (1.x)
+when Jamm::OpenAPI::EventType::CHARGE_CANCEL
+
+# AFTER (2.0.0)
+when Jamm::OpenAPI::EventType::CHARGE_REFUND        👈️👈️👈️
+```
+
+## Deleted Features
+
+### `Jamm::Charge` module removed
+
+The `Jamm::Charge` module, deprecated since v1.4.0, has been **permanently removed**. All deprecated methods are no longer available:
+
+- `Jamm::Charge.create_with_redirect` → use `Jamm::Payment.on_session`
+- `Jamm::Charge.create_without_redirect` → use `Jamm::Payment.off_session`
+- `Jamm::Charge.get` → use `Jamm::Payment.get`
+- `Jamm::Charge.list` → use `Jamm::Payment.list`
+
+---
+
 # Version 1.7.0
 
 ## New Features
