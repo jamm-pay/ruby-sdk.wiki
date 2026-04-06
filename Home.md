@@ -1,3 +1,93 @@
+# Version 2.1.0
+
+## New Features
+
+### Granular Refund Webhook Events
+
+Refund outcomes are now delivered via two separate webhook events, replacing the single `CHARGE_REFUND` event:
+
+- `EVENT_TYPE_REFUND_SUCCEEDED` — fired when a refund completes successfully
+- `EVENT_TYPE_REFUND_FAILED` — fired when a refund fails
+
+```ruby
+message = Jamm::Webhook.parse(json_hash)
+
+case message.event_type
+when Jamm::OpenAPI::EventType::REFUND_SUCCEEDED     👈️👈️👈️
+  refund = message.refund
+  puts refund.refund_id         # "rfd-..."
+  puts refund.amount_refunded
+  puts refund.jamm_fee
+  puts refund.consumption_tax   # 10% of Jamm fee
+  puts refund.original_transaction_fee_waived  # true for same-day cancel
+  puts refund.processed_at
+
+when Jamm::OpenAPI::EventType::REFUND_FAILED         👈️👈️👈️
+  error = message.refund&.error
+  puts error.code               # Jamm error code
+  puts error.message            # human-readable description
+end
+```
+
+### New `RefundInfo` Model
+
+Refund webhook payloads now include a nested `refund` object (`Jamm::OpenAPI::RefundInfo`) with detailed refund information:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `refund_id` | String | Refund identifier (`rfd-*` format) |
+| `amount_refunded` | Integer | Refund amount |
+| `jamm_fee` | Integer | Jamm fee charged for this refund |
+| `consumption_tax` | Integer | 10% of Jamm fee |
+| `original_transaction_fee_waived` | Boolean | `true` for same-day cancellation |
+| `error` | ChargeError | Error details (on failure only) |
+| `processed_at` | String | Processing timestamp |
+
+### New `ChargeError` Model
+
+A new `Jamm::OpenAPI::ChargeError` model provides structured error details for failed refunds:
+
+```ruby
+error = message.refund&.error
+error.code      # Jamm error code string
+error.message   # human-readable description
+```
+
+### New `ChargeMessage` Fields
+
+The webhook `ChargeMessage` payload now includes additional fields for refund events:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `jamm_fee` | Integer | Jamm fee for this refund |
+| `consumption_tax` | Integer | 10% of Jamm fee |
+| `original_transaction_jamm_fee` | String | `"waived"` or `"not_waived"` |
+| `refund_id` | String | External refund identifier (`rfd-*`) |
+| `refund` | RefundInfo | Nested refund details object |
+
+### New Charge Status: `REFUNDED`
+
+A new `ChargeMessageStatus::REFUNDED` (`STATUS_REFUNDED`) value has been added to indicate that a charge has been fully refunded.
+
+## Breaking Changes
+
+### Webhook event type renamed: `CHARGE_REFUND` → `REFUND_SUCCEEDED` / `REFUND_FAILED`
+
+The `CHARGE_REFUND` event type has been removed and replaced with two granular events. Update your webhook handler:
+
+```ruby
+# BEFORE (2.0.0)
+when Jamm::OpenAPI::EventType::CHARGE_REFUND
+
+# AFTER (2.1.0)
+when Jamm::OpenAPI::EventType::REFUND_SUCCEEDED     👈️👈️👈️
+  # handle successful refund
+when Jamm::OpenAPI::EventType::REFUND_FAILED         👈️👈️👈️
+  # handle failed refund
+```
+
+---
+
 # Version 2.0.0
 
 ## New Features
