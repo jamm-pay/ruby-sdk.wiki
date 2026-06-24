@@ -1,3 +1,123 @@
+# Version 2.3.0
+
+## New Features
+
+### `USER_ACCOUNT_DELETED` Webhook Event
+
+The SDK can now parse `EVENT_TYPE_USER_ACCOUNT_DELETED` webhooks, which are fired when a Jamm user account is deleted. Previously, these payloads raised `Unknown event type`.
+
+```ruby
+message = Jamm::Webhook.parse(json_hash)
+
+case message.event_type
+when Jamm::OpenAPI::EventType::USER_ACCOUNT_DELETED     👈️👈️👈️
+  account = message.content
+  puts account.customer       # "cus-..."
+  puts account.email
+  puts account.deleted_at
+  puts account.merchant_name
+end
+```
+
+### Flat `refund_id` on Refund Webhooks
+
+Refund webhook payloads now surface the refund's `rfd-` identifier on both the flat `refund_id` attribute *and* the nested `refund.id`, so either path works:
+
+```ruby
+when Jamm::OpenAPI::EventType::REFUND_SUCCEEDED
+  charge = message.content
+  puts charge.refund_id       # "rfd-..."   👈️ flat attribute
+  puts charge.refund.id       # "rfd-..."   👈️ nested attribute
+```
+
+## Fixed
+
+### Forward-Compatible Webhook Parsing
+
+Webhook parsing no longer fails when the Jamm backend adds new fields to a payload. Unknown keys are silently dropped instead of raising `ArgumentError`, so SDK upgrades are no longer required to keep ingesting webhooks after a backend release.
+
+### Numeric Enum Wire Values Resolved on Every Webhook Model
+
+The Jamm backend serializes webhooks with Go's `json.Marshal` (not protojson), so every enum field (`status`, `api_source`, ...) arrives on the wire as an integer. The SDK now maps every numeric enum back to its string constant on every webhook model, matching the values returned by the REST API:
+
+```ruby
+when Jamm::OpenAPI::EventType::REFUND_SUCCEEDED
+  charge = message.content
+  charge.status          # "STATUS_REFUNDED" (was: 5)            👈️👈️👈️
+  charge.api_source      # "API_SOURCE_OFF_SESSION" (was: 2)     👈️👈️👈️
+```
+
+### Nested Webhook Fields Are Typed Model Instances
+
+Nested webhook fields (e.g. `refund`, `refund.error`) are now coerced into typed model instances instead of staying as raw `Hash` values. Typed accessors like `error.code` / `error.message` work as documented instead of raising `NoMethodError`:
+
+```ruby
+when Jamm::OpenAPI::EventType::REFUND_FAILED
+  refund = message.content.refund        # Jamm::OpenAPI::RefundInfo   👈️ typed
+  error = refund.error                   # Jamm::OpenAPI::ChargeError  👈️ typed
+  puts error.code                        # works (was: NoMethodError)
+  puts error.message
+```
+
+### `Webhook.parse` Accepts String *or* Symbol Keys
+
+`Jamm::Webhook.parse` now accepts payloads with either string keys (`JSON.parse(body)`) or symbol keys (`JSON.parse(body, symbolize_names: true)`). Both decode paths are normalized internally, so callers can pick whichever they prefer:
+
+```ruby
+# Both work in 2.3.0
+Jamm::Webhook.parse(JSON.parse(body))
+Jamm::Webhook.parse(JSON.parse(body, symbolize_names: true))
+```
+
+---
+
+# Version 2.2.0
+
+## New Features
+
+### Async Off-Session Payment
+
+A new `Jamm::Payment.off_session_async` method has been added for async off-session charges. Unlike the synchronous `off_session`, the API returns immediately with a `request_id` and the final charge result is delivered later via webhook (`CHARGE_SUCCESS` / `CHARGE_FAIL`).
+
+```ruby
+response = Jamm::Payment.off_session_async(
+    customer: 'cus-12345',
+    charge: Jamm::OpenAPI::InitialCharge.new(
+        price: 1000,
+        description: 'Test payment',
+    ),
+)
+
+response.request_id     # request identifier for tracking
+response.status         # Jamm::OpenAPI::AsyncStatus (e.g. "ASYNC_STATUS_PENDING")
+response.charge_id      # populated once the charge has been created
+
+# Platform mode
+Jamm::Payment.off_session_async(
+    merchant: 'mer-12345',
+    customer: 'cus-12345',
+    charge: charge,
+)
+```
+
+### Auto-Filled `idempotency_key`
+
+`off_session_async` auto-fills `idempotency_key` with a UUID when the caller passes `nil` or a blank string, so every async charge is retry-safe by default. A caller-supplied key is left untouched so explicit retries reuse the same value:
+
+```ruby
+# Auto-generated UUID (default)
+Jamm::Payment.off_session_async(customer: 'cus-12345', charge: charge)
+
+# Caller-supplied key — preserved as-is for safe retries
+Jamm::Payment.off_session_async(
+    customer: 'cus-12345',
+    charge: charge,
+    idempotency_key: 'order-2026-0042',     👈️👈️👈️
+)
+```
+
+---
+
 # Version 2.1.0
 
 ## New Features
