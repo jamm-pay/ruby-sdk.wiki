@@ -1,3 +1,19 @@
+# Version 2.4.0
+
+## New Features
+
+### `X-SDK-Version` Request Header
+
+Every API request now sends an `X-SDK-Version` header that identifies the SDK language and version (`ruby:<version>`), so the Jamm backend can track SDK version usage per merchant. This is fully automatic — no code changes are required on your side.
+
+```
+X-SDK-Version: ruby:2.4.0
+```
+
+The header is set on the shared client, so it is applied to all `Payment`, `Customer`, and `Healthcheck` calls.
+
+---
+
 # Version 2.3.0
 
 ## New Features
